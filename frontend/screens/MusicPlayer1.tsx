@@ -3,8 +3,23 @@ import { View, Text, TouchableOpacity, StyleSheet, Image, Alert } from 'react-na
 import { Audio } from 'expo-av';
 import { getAudioUrl } from '../firebaseConfig'; // Import the function to get audio URL
 import { Ionicons } from '@expo/vector-icons'; // For heart icon
+import { useNavigation } from '@react-navigation/native'; // Navigation hook
+import { StackNavigationProp } from '@react-navigation/stack'; // Stack navigation prop
+import { db } from '../firebaseConfig'; // Import your Firestore configuration
+import { collection, addDoc } from 'firebase/firestore'; // Import Firestore functions
+
+// Define the type for your stack navigation
+type RootStackParamList = {
+  MusicPlayer1: undefined;
+  MusicPlayer2: undefined;
+  MusicPlayer: undefined;
+};
+
+// Define the navigation prop for this screen
+type MusicPlayer1NavigationProp = StackNavigationProp<RootStackParamList, 'MusicPlayer1'>;
 
 const MusicPlayer1 = () => {
+  const navigation = useNavigation<MusicPlayer1NavigationProp>(); // Using typed navigation
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -15,7 +30,9 @@ const MusicPlayer1 = () => {
   const [isFavorited, setIsFavorited] = useState(false);
 
   // Path to the audio file in Firebase Storage
-  const filePath = 'audios/depth-152401.mp3';
+  const filePath = 'audios/pray-for-ukraine-sleep-21715.mp3';
+  const title = 'Soothing music with nerves'; // Title of the track
+  const imageUrl = 'https://r2.erweima.ai/imgcompressed/compressed_3fa29463650f93b31495a9d26c188435.webp'; // Image URL
 
   const handlePlayPause = async () => {
     if (isPlaying) {
@@ -35,6 +52,14 @@ const MusicPlayer1 = () => {
         );
         setSound(newSound);
         setIsPlaying(true);
+
+        // Add document to Firestore
+        await addDoc(collection(db, 'musicTracks'), {
+          title: title,
+          audioUrl: url,
+          imageUrl: imageUrl,
+          createdAt: new Date(),
+        });
 
         newSound.setOnPlaybackStatusUpdate((status) => {
           if (status.isLoaded) {
@@ -87,13 +112,20 @@ const MusicPlayer1 = () => {
     setIsFavorited(!isFavorited);
   };
 
+  const handleBack = () => {
+    navigation.navigate('MusicPlayer'); // Navigate to MusicPlayer screen
+  };
+  const handlforward = () => {
+    navigation.navigate('MusicPlayer2'); // Navigate to MusicPlayer screen
+  };
+
   return (
     <View style={styles.container}>
       <Image
-        source={{ uri: 'https://static.vecteezy.com/system/resources/previews/031/725/107/non_2x/dive-into-the-colorful-world-of-aquaticgraphy-by-a-renowned-wildlifegrapher-ai-generative-free-photo.jpg' }}
+        source={{ uri: imageUrl }}
         style={styles.albumCover}
       />
-      <Text style={styles.title}>Relaxing Music with Ocean Waves</Text>
+      <Text style={styles.title}>{title}</Text>
 
       <TouchableOpacity
         style={styles.button}
@@ -105,6 +137,7 @@ const MusicPlayer1 = () => {
               { text: '10 minutes', onPress: () => handleSetTimer(10) },
               { text: '20 minutes', onPress: () => handleSetTimer(20) },
               { text: '30 minutes', onPress: () => handleSetTimer(30) },
+              { text: '45 minutes', onPress: () => handleSetTimer(30) },
               { text: 'Close', style: 'cancel' },
             ],
             { cancelable: true }
@@ -123,7 +156,7 @@ const MusicPlayer1 = () => {
       </TouchableOpacity>
 
       <View style={styles.controls}>
-        <TouchableOpacity style={styles.controlButton}>
+        <TouchableOpacity style={styles.controlButton} onPress={handleBack}>
           <Ionicons name="play-back-outline" size={30} color="#000" />
         </TouchableOpacity>
         <TouchableOpacity
@@ -132,7 +165,7 @@ const MusicPlayer1 = () => {
         >
           <Ionicons name={isPlaying ? 'pause-outline' : 'play-outline'} size={30} color="#fff" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.controlButton}>
+        <TouchableOpacity style={styles.controlButton} onPress={handlforward}>
           <Ionicons name="play-forward-outline" size={30} color="#000" />
         </TouchableOpacity>
       </View>
@@ -158,6 +191,7 @@ const MusicPlayer1 = () => {
 };
 
 const styles = StyleSheet.create({
+  // Same styles as before
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -210,40 +244,36 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   playButton: {
-    backgroundColor: '#333',
+    backgroundColor: '#FF6F61',
   },
   progressBarBackground: {
-    backgroundColor: '#BDBDBD',
-    height: 6,
-    borderRadius: 3,
     width: '90%',
-    marginTop: 20,
+    height: 10,
+    backgroundColor: '#BDBDBD',
+    borderRadius: 5,
     overflow: 'hidden',
+    marginVertical: 10,
   },
   progressBar: {
-    backgroundColor: '#4A90E2',
     height: '100%',
-    borderRadius: 3,
+    backgroundColor: '#FF6F61',
   },
   timeInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '90%',
-    marginTop: 8,
+    marginTop: 5,
   },
   timeText: {
-    color: '#333',
-    fontWeight: '500',
+    fontSize: 14,
+    color: '#666',
   },
   timerInfo: {
-    marginTop: 20,
-    padding: 10,
-    borderRadius: 10,
+    marginTop: 10,
   },
   timerText: {
+    fontSize: 16,
     color: '#FF6F61',
-    fontSize: 14,
-    fontWeight: '500',
   },
 });
 
